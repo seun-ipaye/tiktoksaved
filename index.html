@@ -33,8 +33,7 @@ header>div:first-child{flex:1 1 260px}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);border-top:1px solid var(--line)}
 #list{overflow-y:auto;padding:0 20px 40px}
 #list h2{position:sticky;top:0;background:var(--bg);margin:0;padding:14px 0 8px;font-size:18px;z-index:1}
-.v{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:none;border-color:transparent;padding:6px 8px;content-visibility:auto;contain-intrinsic-size:auto 76px}
-.v .th{width:48px;height:64px;border-radius:6px;background:var(--panel) center/cover}
+.v{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:none;border-color:transparent;padding:6px 8px;content-visibility:auto;contain-intrinsic-size:auto 62px}
 .v b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v small{font-size:14px;color:var(--soft)}
 .v.seen b{color:var(--soft);font-weight:400}
@@ -42,12 +41,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);border
 #side{background:#0c1514;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:14px;gap:12px}
 #frame{width:100%;height:100%;border:0;border-radius:10px;background:#000}
 #info{display:grid;gap:10px}
+#probe{position:absolute;left:0;top:0;width:200px;height:300px;border:0;opacity:0;pointer-events:none;z-index:-1}#hint{color:var(--hot);font-weight:600}
 #bar{display:flex;justify-content:flex-end;margin:-8px 0}#bar button{border:0;background:none;padding:0 10px}#sound[aria-pressed=true]{color:var(--hot)}
 #back{display:none;width:44px;margin:0 auto 0 -10px}#back svg{display:block;margin:auto}#back:active{color:var(--hot)}
 #more{margin:16px auto;display:block}
 @media(max-width:760px){#app{height:auto;display:block}main{display:flex;flex-direction:column}#side{order:-1;position:sticky;top:0;z-index:2;height:72vh;height:72dvh}#side,#list{width:100%}#list{overflow:visible}#list h2{position:static}#app:not(.on) #side{display:none}#back{display:block}}
-#app.on.full #side{position:fixed;inset:0;height:auto;z-index:5;padding:10px 12px 12px}body:has(#app.on.full){overflow:hidden}
-.full #info{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:center}.full #now{flex:1 0 100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.on.full #side{position:fixed;inset:0 0 auto;height:100vh;height:100dvh;z-index:5;padding:10px 12px max(12px,env(safe-area-inset-bottom))}body:has(#app.on.full){overflow:hidden}
+.full #info{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:center}.full #hint{flex:1 0 100%;text-align:center}.full #now{flex:1 0 100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-height:500px){#app.on.full #side{gap:6px;padding-block:8px}.full #now{display:none}}
 </style></head><body>
 <section id="start">
@@ -61,7 +61,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);border
   <ol><li>In TikTok: Profile, menu, Settings and privacy, Account, Download your data.</li>
   <li>Pick <b>JSON</b> as the format, then Request data.</li>
   <li>TikTok notifies you when it's ready. Download it within 4 days, then drop it here.</li></ol></div>
-  <p class="soft">You only need to do this once per browser: your list is saved here and opens by itself next time. The file isn't uploaded. TikTok is only contacted to show the videos and their captions.</p>
+  <p class="soft">You only need to do this once per browser: your list is saved here and opens by itself next time. The file isn't uploaded. TikTok is only contacted to show the videos.</p>
 </section>
 <section id="app" hidden>
   <header><div><h1 id="title"></h1><p class="soft" id="sub"></p></div>
@@ -73,8 +73,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);border
     </div></header>
   <div id="bars" role="group" aria-label="Saves per month"></div>
   <main><div id="list"></div>
-    <aside id="side"><div id="bar"><button id="back" aria-label="Back to graph"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button><button id="sound" aria-pressed="false">Sound off</button><button id="full" aria-pressed="false">Fullscreen</button></div><iframe id="frame" title="TikTok player" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
-      <div id="info"><p id="now" aria-live="polite">Pick a video to start.</p>
+    <aside id="side"><div id="bar"><button id="back" aria-label="Back to graph"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button><button id="sound" aria-pressed="false">Sound off</button><button id="full" aria-pressed="false">Fullscreen</button></div><iframe id="frame" title="TikTok player" allow="autoplay; fullscreen; encrypted-media" ></iframe><iframe id="probe" title="Checks upcoming videos" aria-hidden="true" tabindex="-1"></iframe>
+      <div id="info"><p id="hint" hidden>Tap the speaker on the video once for sound.</p><p id="now" aria-live="polite">Pick a video to start.</p>
         <div class="row"><button id="prev">Previous</button><button id="next" class="main">Next</button><a id="open" target="_blank" rel="noopener" hidden style="align-self:center">Open in TikTok</a></div>
         <label><input type="checkbox" id="auto" checked> Play the next one automatically</label></div>
     </aside></main>
@@ -84,7 +84,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);border
 const $=i=>document.getElementById(i), PAGE=150;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
-let vids=[], view=[], shown=0, month=null, cur=null, seen=new Set(load('rw-seen',[])), meta=new Map(), fails=0, metaOK=false;
+let vids=[], view=[], shown=0, month=null, cur=null, seen=new Set(load('rw-seen',[]));
 
 // ---------- reading the export ----------
 async function unzip(buf){
@@ -145,7 +145,7 @@ const posted=v=>{const t=Number(BigInt(v.id)>>32n)*1000;return t>14e11&&t<Date.n
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 
 function open_(){
-  $('start').hidden=true;$('app').hidden=false;month=null;cur=null;$('app').classList.remove('on');
+  $('start').hidden=true;$('app').hidden=false;month=null;cur=null;q=[];$('app').classList.remove('on');
   $('frame').removeAttribute('src');$('now').textContent='Pick a video to start.';$('open').hidden=true;
   $('title').textContent=vids.length.toLocaleString()+(vids.length===1?' saved TikTok':' saved TikToks');
   bars();build();
@@ -178,61 +178,95 @@ function more(){
     const i=shown++;
     if(!mix&&(i===0||mk(view[i-1].t)!==mk(v.t)))$('list').append(el('h2','',mName(mk(v.t))));
     const b=el('button','v'+(seen.has(v.id)?' seen':'')),w=el('span'),p=posted(v);
-    b.dataset.i=i;b.append(el('span','th'),w,el('small','',new Date(v.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})));
-    w.append(el('b','','Saved '+day(v.t)),el('small','',p?'Posted '+day(p):''));
+    b.dataset.i=i;b.append(w,el('small','',new Date(v.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})));
+    w.append(el('b','','Saved '+day(v.t)),el('small','',dead.has(v.id)?'No longer available':p?'Posted '+day(p):''));
     if(v===cur)b.setAttribute('aria-current','true');
     b.onclick=()=>play(i);$('list').append(b);
-    meta.has(v.id)?paint(b,v):io.observe(b);
   }
   if(shown<view.length){const m=el('button','',`Show more (${(view.length-shown).toLocaleString()} left)`);m.id='more';m.onclick=more;$('list').append(m);io.observe(m)}
 }
-// Captions and thumbnails: fetched only for rows on screen; gives up quietly if TikTok refuses.
-const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){
-  io.unobserve(e.target);if(e.target.id==='more')more();else{queue.push(e.target);pump()}}},{rootMargin:'200px'});
-const queue=[];let busy=0;
-async function pump(){
-  while(busy<3&&queue.length&&(metaOK||fails<4)){
-    const b=queue.pop();if(!b.isConnected)continue;const v=view[b.dataset.i];busy++;
-    (async()=>{try{
-      const r=await fetch('https://www.tiktok.com/oembed?url='+encodeURIComponent('https://www.tiktok.com/@tiktok/video/'+v.id));
-      metaOK=true;const j=await r.json();
-      if(j.title||j.author_name)meta.set(v.id,{title:j.title,by:j.author_name,img:j.thumbnail_url});
-      if(b.isConnected)paint(b,v);if(v===cur)label();
-    }catch{fails++}finally{busy--;pump()}})();
-  }
-}
-function paint(b,v){
-  const m=meta.get(v.id);if(!m)return;const w=b.children[1];
-  w.children[0].textContent=m.title||'Untitled';w.children[1].textContent=`${m.by||'Unknown'}, saved ${day(v.t)}`;
-  if(/^https:\/\//.test(m.img||''))b.children[0].style.backgroundImage=`url(${JSON.stringify(m.img)})`;
-}
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);more()}},{rootMargin:'200px'});
 
 // ---------- playing ----------
-function label(){const m=meta.get(cur.id),p=posted(cur);$('now').textContent=(m?.by?m.by+'. ':'')+`Saved ${day(cur.t)}`+(p?`, posted ${day(p)}`:'')}
-function nav(){const i=view.indexOf(cur);$('prev').disabled=i<=0;$('next').disabled=i>=view.length-1}
-function play(i){
-  if(!view[i])return;while(shown<=i)more();
-  cur=view[i];seen.add(cur.id);save('rw-seen',[...seen]);
-  played=loud=false;tried=0;
-  $('frame').src=`https://www.tiktok.com/player/v1/${cur.id}?autoplay=1&rel=0&description=1&music_info=1`;
-  $('open').href='https://www.tiktok.com/@tiktok/video/'+cur.id;$('open').hidden=false;
+// Reloading TikTok's player always starts it muted, and iPhones only allow sound after a tap inside the player.
+// So one player is loaded with a queue of up to 20 videos, and Next jumps to the end of the current one, which
+// makes the player move on by itself without reloading. It silently skips videos that no longer exist, so a
+// hidden second player checks what's coming up; that keeps the page in step with what's actually on screen.
+const QUEUE=20, SITE='https://www.tiktok.com', dead=new Set(), alive=new Set();
+let q=[],pos=0,durs=[],dur=0,at=0,skipping=false,wantNext=false,held=false,stepped=false,skipT;
+let sound=load('rw-sound',false),loud=false,tried=0,fresh=false,muteT,hintT;
+const post=(frame,type,value)=>frame.contentWindow?.postMessage({type,value,'x-tiktok-player':true},SITE);
+const tell=(type,value)=>post($('frame'),type,value);
+const live=()=>q.filter(v=>!dead.has(v.id));
+const after=(v,n)=>{let i=view.indexOf(v)+n;while(view[i]&&dead.has(view[i].id))i+=n;return i};
+
+function label(){const p=posted(cur);$('now').textContent=`Saved ${day(cur.t)}`+(p?`, posted ${day(p)}`:'')}
+function nav(){$('prev').disabled=!cur||!view[after(cur,-1)];$('next').disabled=!view[cur?after(cur,1):0]}
+function mark(v){
+  cur=v;const i=view.indexOf(v);while(i>=shown&&shown<view.length)more();
+  seen.add(v.id);save('rw-seen',[...seen]);
+  $('open').href=SITE+'/@tiktok/video/'+v.id;$('open').hidden=false;
   document.querySelector('.v[aria-current]')?.removeAttribute('aria-current');
-  const b=document.querySelector(`.v[data-i="${i}"]`);b.setAttribute('aria-current','true');b.classList.add('seen');
-  $('app').classList.add('on');
-  innerWidth>760?b.scrollIntoView({block:'nearest'}):$('side').scrollIntoView();
+  const b=document.querySelector(`.v[data-i="${i}"]`);
+  if(b){b.setAttribute('aria-current','true');b.classList.add('seen');if(innerWidth>760)b.scrollIntoView({block:'nearest'})}
   label();sub();nav();
 }
-const step=n=>play(view.indexOf(cur)+n);
+function play(i,byStep){
+  const v=view[i];if(!v)return;
+  q=[v];for(let k=i+1;k<view.length&&q.length<QUEUE;k++)if(!dead.has(view[k].id)&&!q.some(x=>x.id===view[k].id))q.push(view[k]);
+  dead.delete(v.id);pos=0;durs=[];stepped=!!byStep;newItem();
+  const more=q.slice(1).map(x=>x.id).join(',');
+  $('frame').src=`${SITE}/player/v1/${v.id}?autoplay=1&rel=0&description=1&music_info=1&fullscreen_button=0`+(more?'&playlist='+more:'');
+  const opening=!$('app').classList.contains('on');$('app').classList.add('on');
+  mark(v);if(innerWidth<=760&&(opening||!byStep)&&!$('app').classList.contains('full'))$('side').scrollIntoView();
+  clearTimeout(chkT);chkT=setTimeout(check,2500);
+}
+function newItem(){dur=at=0;skipping=wantNext=held=loud=false;tried=0;fresh=true;clearTimeout(skipT);clearTimeout(muteT);clearTimeout(hintT)}
+function moved(n){ // the player went to another video in its queue
+  pos+=n;newItem();const v=live()[pos];
+  if(v)mark(v);else{const i=after(cur,1);if(view[i])play(i,true)}
+}
+function step(n){
+  const i=cur?after(cur,n):0,v=view[i];if(!v)return;
+  if(n!==1||!cur||live()[pos+1]!==v)return play(i,true);
+  clearTimeout(skipT);skipT=setTimeout(()=>play(i,true),2500);   // photo posts and stalls: load it directly
+  if(!dur)return void(wantNext=true);
+  skipping=true;tell('play');tell('seekTo',dur);
+}
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-// Sound: each video loads muted or not as the browser decides, so the choice is reapplied once it is playing.
-// If the browser blocks sound, fall back to playing muted and keep the choice for the next video.
-let sound=load('rw-sound',false),played=false,loud=false,tried=0;
-const tell=type=>$('frame').contentWindow?.postMessage({type,'x-tiktok-player':true},'https://www.tiktok.com');
-function setSound(on){sound=on;save('rw-sound',on);$('sound').textContent=on?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',on)}
-function unmute(){const t=tried=Date.now();tell('unMute');setTimeout(()=>{if(tried===t)loud=true},1500)}
-function quiet(){tried=0;loud=false;tell('mute');tell('play')}
-$('sound').onclick=()=>{setSound(!sound);if(sound)unmute();else{tried=0;loud=false;tell('mute')}};
+
+// ---------- checking upcoming videos ----------
+let chk=null,chkT;
+function check(){
+  clearTimeout(chkT);
+  chk=q.find(v=>v!==q[0]&&!dead.has(v.id)&&!alive.has(v.id))||null;
+  if(!chk)return $('probe').removeAttribute('src');
+  $('probe').src=`${SITE}/player/v1/${chk.id}?autoplay=0`;
+  chkT=setTimeout(()=>{alive.add(chk.id);check()},8000);
+}
+function checked(ok){
+  const v=chk;if(!v)return;
+  if(ok)alive.add(v.id);
+  else{
+    dead.add(v.id);gone(v);
+    const now=live()[pos];                       // the player may already have skipped it
+    if(now&&now!==cur&&q.indexOf(now)>q.indexOf(cur)&&v===cur)mark(now);
+    else if(!now&&v===cur)moved(0);
+    nav();
+  }
+  check();
+}
+function gone(v){const b=document.querySelector(`.v[data-i="${view.indexOf(v)}"]`);if(b)b.children[0].children[1].textContent='No longer available'}
+
+// ---------- sound ----------
+function setSound(on){sound=on;save('rw-sound',on);$('sound').textContent=on?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',on);if(!on)hint(false)}
+function hint(on){$('hint').hidden=!on}
+function unmute(){tried=Date.now();tell('unMute');clearTimeout(hintT);hintT=setTimeout(()=>{if(sound&&!loud)hint(true)},1200)}
+function quiet(){tried=0;loud=false;tell('mute');tell('play');if(sound)hint(true)}
+$('sound').onclick=()=>{setSound(!sound);if(!cur)return;if(sound)unmute();else{tried=0;loud=false;tell('mute')}};
 setSound(sound);
+
+// ---------- fullscreen ----------
 function setFull(on){
   $('app').classList.toggle('full',on);save('rw-full',on);
   $('full').textContent=on?'Show list':'Fullscreen';$('full').setAttribute('aria-pressed',on);
@@ -240,27 +274,53 @@ function setFull(on){
 }
 $('full').onclick=()=>{if(!cur)play(0);setFull(!$('app').classList.contains('full'))};
 setFull(load('rw-full',false));
+
+// ---------- messages from TikTok's player ----------
 addEventListener('message',e=>{
-  if(e.origin!=='https://www.tiktok.com'||e.source!==$('frame').contentWindow)return;
+  if(e.origin!==SITE)return;
   let d=e.data;if(typeof d==='string')try{d=JSON.parse(d)}catch{return}
-  if(d?.type==='onStateChange'){
-    if(d.value===0&&$('auto').checked)return step(1);
-    if(d.value===1&&!played){played=true;if(sound)unmute()}
-    if(d.value===2&&tried&&Date.now()-tried<1500)quiet();
+  if(!d?.type)return;
+  const bad=d.type==='onPlayerError'&&d.value?.errorCode;
+  if(e.source===$('probe').contentWindow){
+    if(d.type==='onPlayerReady')checked(true);else if(bad===1001)checked(false);
+    return;
   }
-  if(d?.type==='onPlayerError'&&(d.value?.errorCode??d.errorCode??d.value)===3002)quiet();
-  if(d?.type==='onMute'&&played){
-    if(!d.value){loud=true;setSound(true)}
-    else if(loud){loud=false;setSound(false)}
+  if(e.source!==$('frame').contentWindow||!cur)return;
+  if(bad===3002)return quiet();
+  if(bad===1001){dead.add(cur.id);gone(cur);nav();if(stepped)step(1);return}
+  if(d.type==='onStateChange'){
+    if(d.value===0){
+      if(live()[pos+1])return moved(1);
+      if($('auto').checked||skipping){const i=after(cur,1);if(view[i])play(i,true)}
+    }else if(d.value===2&&tried&&Date.now()-tried<1500&&!skipping&&!(dur&&at>dur-1))quiet();
+    else if(d.value===1&&fresh&&pos===0){fresh=false;if(sound)unmute()}
+  }
+  if(d.type==='onMute'){
+    clearTimeout(muteT);
+    if(!d.value){loud=true;hint(false);if(!sound)setSound(true)}
+    else if(loud)muteT=setTimeout(()=>{loud=false;setSound(false)},2000); // unless it's just the next video starting
+    else if(fresh&&pos>0&&sound){fresh=false;unmute()}
+  }
+  if(d.type==='onCurrentTime'&&d.value?.duration){
+    const t=d.value.currentTime,len=d.value.duration;
+    if(t>=len-.05)return;
+    if(dur&&Math.abs(len-dur)>.05)moved(pos>0&&Math.abs(len-durs[pos-1])<.05?-1:1); // TikTok's own up/down arrows
+    at=t;
+    if(!dur){
+      dur=durs[pos]=len;
+      if(fresh){fresh=false;if(sound)unmute()}
+      if(wantNext)return step(1);
+    }
+    if(!$('auto').checked&&!held&&!skipping&&len>2&&t>len-.8){held=true;tell('pause')}
   }
 });
 addEventListener('keydown',e=>{if($('app').hidden||/SELECT|INPUT/.test(e.target.tagName))return;
   if(e.key==='Escape'&&$('app').classList.contains('full'))setFull(false);
   if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
-$('back').onclick=()=>{$('app').classList.remove('on');$('frame').removeAttribute('src');scrollTo(0,0)};
+$('back').onclick=()=>{$('app').classList.remove('on');$('frame').removeAttribute('src');$('probe').removeAttribute('src');clearTimeout(chkT);clearTimeout(skipT);scrollTo(0,0)};
 $('order').onchange=$('show').onchange=build;
 $('all').onclick=()=>{month=null;build()};
-$('reset').onclick=()=>{$('app').hidden=true;$('start').hidden=false;$('frame').removeAttribute('src')};
+$('reset').onclick=()=>{$('back').onclick();$('app').hidden=true;$('start').hidden=false};
 $('file').onchange=e=>{if(e.target.files[0])read(e.target.files[0]);e.target.value=''};
 addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('over')});
 addEventListener('dragleave',()=>$('drop').classList.remove('over'));
