@@ -42,8 +42,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);border
 #side{background:#0c1514;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:14px;gap:12px}
 #frame{width:100%;height:100%;border:0;border-radius:10px;background:#000}
 #info{display:grid;gap:10px}
+#back{display:none;width:44px;padding:0;border:0;background:none;margin:-8px 0 -8px -4px}#back svg{display:block;margin:auto}#back:active{color:var(--hot)}
 #more{margin:16px auto;display:block}
-@media(max-width:760px){#app{height:auto;display:block}main{display:flex;flex-direction:column}#side{order:-1;position:sticky;top:0;z-index:2;height:72vh;height:72dvh}#side,#list{width:100%}#list{overflow:visible}#list h2{position:static}#app:not(.on) #side{display:none}}
+@media(max-width:760px){#app{height:auto;display:block}main{display:flex;flex-direction:column}#side{order:-1;position:sticky;top:0;z-index:2;height:72vh;height:72dvh}#side,#list{width:100%}#list{overflow:visible}#list h2{position:static}#app:not(.on) #side{display:none}#side{grid-template-rows:auto minmax(0,1fr) auto}#back{display:block;justify-self:start}}
 </style></head><body>
 <section id="start">
   <h1>Your saved TikToks, from the very first one</h1>
@@ -68,7 +69,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);border
     </div></header>
   <div id="bars" role="group" aria-label="Saves per month"></div>
   <main><div id="list"></div>
-    <aside id="side"><iframe id="frame" title="TikTok player" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
+    <aside id="side"><button id="back" aria-label="Back to graph"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button><iframe id="frame" title="TikTok player" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
       <div id="info"><p id="now" aria-live="polite">Pick a video to start.</p>
         <div class="row"><button id="prev">Previous</button><button id="next" class="main">Next</button><a id="open" target="_blank" rel="noopener" hidden style="align-self:center">Open in TikTok</a></div>
         <label><input type="checkbox" id="auto" checked> Play the next one automatically</label></div>
@@ -224,6 +225,7 @@ addEventListener('message',e=>{
 });
 addEventListener('keydown',e=>{if($('app').hidden||/SELECT|INPUT/.test(e.target.tagName))return;
   if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
+$('back').onclick=()=>{$('app').classList.remove('on');$('frame').removeAttribute('src');scrollTo(0,0)};
 $('order').onchange=$('show').onchange=build;
 $('all').onclick=()=>{month=null;build()};
 $('reset').onclick=()=>{$('app').hidden=true;$('start').hidden=false;$('frame').removeAttribute('src')};
