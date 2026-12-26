@@ -39,12 +39,16 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);border
 .v small{font-size:14px;color:var(--soft)}
 .v.seen b{color:var(--soft);font-weight:400}
 .v[aria-current=true]{background:var(--panel);border-color:var(--hot)}
-#side{background:#0c1514;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:14px;gap:12px}
+#side{background:#0c1514;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:14px;gap:12px}
 #frame{width:100%;height:100%;border:0;border-radius:10px;background:#000}
 #info{display:grid;gap:10px}
-#back{display:none;width:44px;padding:0;border:0;background:none;margin:-8px 0 -8px -4px}#back svg{display:block;margin:auto}#back:active{color:var(--hot)}
+#bar{display:flex;justify-content:flex-end;margin:-8px 0}#bar button{border:0;background:none;padding:0 10px}#sound[aria-pressed=true]{color:var(--hot)}
+#back{display:none;width:44px;margin:0 auto 0 -10px}#back svg{display:block;margin:auto}#back:active{color:var(--hot)}
 #more{margin:16px auto;display:block}
-@media(max-width:760px){#app{height:auto;display:block}main{display:flex;flex-direction:column}#side{order:-1;position:sticky;top:0;z-index:2;height:72vh;height:72dvh}#side,#list{width:100%}#list{overflow:visible}#list h2{position:static}#app:not(.on) #side{display:none}#side{grid-template-rows:auto minmax(0,1fr) auto}#back{display:block;justify-self:start}}
+@media(max-width:760px){#app{height:auto;display:block}main{display:flex;flex-direction:column}#side{order:-1;position:sticky;top:0;z-index:2;height:72vh;height:72dvh}#side,#list{width:100%}#list{overflow:visible}#list h2{position:static}#app:not(.on) #side{display:none}#back{display:block}}
+#app.on.full #side{position:fixed;inset:0;height:auto;z-index:5;padding:10px 12px 12px}body:has(#app.on.full){overflow:hidden}
+.full #info{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:center}.full #now{flex:1 0 100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-height:500px){#app.on.full #side{gap:6px;padding-block:8px}.full #now{display:none}}
 </style></head><body>
 <section id="start">
   <h1>Your saved TikToks, from the very first one</h1>
@@ -57,7 +61,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);border
   <ol><li>In TikTok: Profile, menu, Settings and privacy, Account, Download your data.</li>
   <li>Pick <b>JSON</b> as the format, then Request data.</li>
   <li>TikTok notifies you when it's ready. Download it within 4 days, then drop it here.</li></ol></div>
-  <p class="soft">The file is read in this browser and isn't uploaded. TikTok is only contacted to show the videos and their captions.</p>
+  <p class="soft">You only need to do this once per browser: your list is saved here and opens by itself next time. The file isn't uploaded. TikTok is only contacted to show the videos and their captions.</p>
 </section>
 <section id="app" hidden>
   <header><div><h1 id="title"></h1><p class="soft" id="sub"></p></div>
@@ -69,7 +73,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);border
     </div></header>
   <div id="bars" role="group" aria-label="Saves per month"></div>
   <main><div id="list"></div>
-    <aside id="side"><button id="back" aria-label="Back to graph"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button><iframe id="frame" title="TikTok player" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
+    <aside id="side"><div id="bar"><button id="back" aria-label="Back to graph"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button><button id="sound" aria-pressed="false">Sound off</button><button id="full" aria-pressed="false">Fullscreen</button></div><iframe id="frame" title="TikTok player" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
       <div id="info"><p id="now" aria-live="polite">Pick a video to start.</p>
         <div class="row"><button id="prev">Previous</button><button id="next" class="main">Next</button><a id="open" target="_blank" rel="noopener" hidden style="align-self:center">Open in TikTok</a></div>
         <label><input type="checkbox" id="auto" checked> Play the next one automatically</label></div>
@@ -79,7 +83,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);border
 {
 const $=i=>document.getElementById(i), PAGE=150;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 let vids=[], view=[], shown=0, month=null, cur=null, seen=new Set(load('rw-seen',[])), meta=new Map(), fails=0, metaOK=false;
 
 // ---------- reading the export ----------
@@ -128,7 +132,8 @@ async function read(file){
     }
     const got=clean(rows);
     if(!got.length)throw Error("No saved videos found in that file. When you request the export, include your activity (or all data) and choose JSON.");
-    vids=got;save('rw-vids',vids.map(v=>[v.id,v.t]));$('err').textContent='';open_();
+    vids=got;const kept=save('rw-vids',vids.map(v=>[v.id,v.t]));navigator.storage?.persist?.().catch(()=>{});$('err').textContent='';open_();
+    if(!kept)$('sub').textContent+=". This browser wouldn't save your list, so you'll need the file again next time.";
   }catch(e){$('err').textContent=e instanceof SyntaxError?"That file isn't valid JSON. Drop in the original zip instead.":e.message}
 }
 
@@ -208,6 +213,7 @@ function nav(){const i=view.indexOf(cur);$('prev').disabled=i<=0;$('next').disab
 function play(i){
   if(!view[i])return;while(shown<=i)more();
   cur=view[i];seen.add(cur.id);save('rw-seen',[...seen]);
+  played=loud=false;tried=0;
   $('frame').src=`https://www.tiktok.com/player/v1/${cur.id}?autoplay=1&rel=0&description=1&music_info=1`;
   $('open').href='https://www.tiktok.com/@tiktok/video/'+cur.id;$('open').hidden=false;
   document.querySelector('.v[aria-current]')?.removeAttribute('aria-current');
@@ -218,12 +224,38 @@ function play(i){
 }
 const step=n=>play(view.indexOf(cur)+n);
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+// Sound: each video loads muted or not as the browser decides, so the choice is reapplied once it is playing.
+// If the browser blocks sound, fall back to playing muted and keep the choice for the next video.
+let sound=load('rw-sound',false),played=false,loud=false,tried=0;
+const tell=type=>$('frame').contentWindow?.postMessage({type,'x-tiktok-player':true},'https://www.tiktok.com');
+function setSound(on){sound=on;save('rw-sound',on);$('sound').textContent=on?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',on)}
+function unmute(){const t=tried=Date.now();tell('unMute');setTimeout(()=>{if(tried===t)loud=true},1500)}
+function quiet(){tried=0;loud=false;tell('mute');tell('play')}
+$('sound').onclick=()=>{setSound(!sound);if(sound)unmute();else{tried=0;loud=false;tell('mute')}};
+setSound(sound);
+function setFull(on){
+  $('app').classList.toggle('full',on);save('rw-full',on);
+  $('full').textContent=on?'Show list':'Fullscreen';$('full').setAttribute('aria-pressed',on);
+  if(!on&&cur){if(innerWidth<=760)$('side').scrollIntoView();else document.querySelector('.v[aria-current]')?.scrollIntoView({block:'nearest'})}
+}
+$('full').onclick=()=>{if(!cur)play(0);setFull(!$('app').classList.contains('full'))};
+setFull(load('rw-full',false));
 addEventListener('message',e=>{
   if(e.origin!=='https://www.tiktok.com'||e.source!==$('frame').contentWindow)return;
   let d=e.data;if(typeof d==='string')try{d=JSON.parse(d)}catch{return}
-  if(d?.type==='onStateChange'&&d.value===0&&$('auto').checked)step(1);
+  if(d?.type==='onStateChange'){
+    if(d.value===0&&$('auto').checked)return step(1);
+    if(d.value===1&&!played){played=true;if(sound)unmute()}
+    if(d.value===2&&tried&&Date.now()-tried<1500)quiet();
+  }
+  if(d?.type==='onPlayerError'&&(d.value?.errorCode??d.errorCode??d.value)===3002)quiet();
+  if(d?.type==='onMute'&&played){
+    if(!d.value){loud=true;setSound(true)}
+    else if(loud){loud=false;setSound(false)}
+  }
 });
 addEventListener('keydown',e=>{if($('app').hidden||/SELECT|INPUT/.test(e.target.tagName))return;
+  if(e.key==='Escape'&&$('app').classList.contains('full'))setFull(false);
   if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
 $('back').onclick=()=>{$('app').classList.remove('on');$('frame').removeAttribute('src');scrollTo(0,0)};
 $('order').onchange=$('show').onchange=build;
